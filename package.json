@@ -31,5 +31,10 @@
   "devDependencies": {
     "docsify-cli": "^4.4.0",
     "parcel-bundler": "^1.8.1"
+  },
+  "overrides": {
+    "uncss": {
+      "jsdom": "^31.3.0"
+    }
   }
 }
