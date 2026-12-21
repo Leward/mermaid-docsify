@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # LTS; also satisfies #48's `node --test` (Node >= 18).
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # Artifact contract: example/index.html loads dist/docsify-mermaid.js
+      # (via the example/dist symlink), so the build must keep producing it.
+      - name: Assert bundle output exists
+        run: test -f dist/docsify-mermaid.js
+
+      # Via the npm script, not a hardcoded test path: on master this is
+      # currently the `echo 'No test to run'` placeholder, and it becomes
+      # #48's `node --test test/plugin.test.mjs` automatically once #48
+      # merges -- no workflow change needed. The Playwright e2e
+      # (`npm run test:e2e`, opt-in in #48) is intentionally not run here:
+      # browser installs are heavy/flaky for a first CI pass.
+      - run: npm test
