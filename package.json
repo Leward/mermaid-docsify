@@ -6,7 +6,7 @@
   "scripts": {
     "build": "parcel build src/index.js --out-file docsify-mermaid.js --no-minify",
     "example": "npm run build && docsify serve example/ --open",
-    "test": "echo 'No test to run'"
+    "test": "node --test test/build.test.mjs"
   },
   "repository": {
     "type": "git",
