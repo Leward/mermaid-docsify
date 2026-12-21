@@ -4,7 +4,7 @@
   "description": "A plugin to render mermaid diagrams in docsify",
   "browser": "src/index.js",
   "scripts": {
-    "build": "parcel build src/index.js --out-file docsify-mermaid.js --no-minify",
+    "build": "esbuild src/index.js --bundle --format=iife --sourcemap --outfile=dist/docsify-mermaid.js",
     "example": "npm run build && docsify serve example/ --open",
     "test": "node --test test/build.test.mjs"
   },
@@ -30,6 +30,6 @@
   "homepage": "https://github.com/Leward/mermaid-docsify#readme",
   "devDependencies": {
     "docsify-cli": "^4.4.0",
-    "parcel-bundler": "^1.8.1"
+    "esbuild": "^0.28.2"
   }
 }
