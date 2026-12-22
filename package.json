@@ -6,7 +6,8 @@
   "scripts": {
     "build": "esbuild src/index.js --bundle --format=iife --sourcemap --outfile=dist/docsify-mermaid.js",
     "example": "npm run build && docsify serve example/ --open",
-    "test": "node --test test/build.test.mjs"
+    "test": "node --test test/build.test.mjs test/plugin.test.mjs",
+    "test:e2e": "playwright test"
   },
   "repository": {
     "type": "git",
@@ -29,7 +30,9 @@
   ],
   "homepage": "https://github.com/Leward/mermaid-docsify#readme",
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "docsify-cli": "^4.4.0",
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0"
   }
 }
