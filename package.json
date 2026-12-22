@@ -31,7 +31,7 @@
   "homepage": "https://github.com/Leward/mermaid-docsify#readme",
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "docsify-cli": "^4.4.0",
+    "docsify-cli": "^5.0.0",
     "esbuild": "^0.28.2",
     "jsdom": "^31.3.0"
   }
