@@ -1,53 +1,32 @@
 [![npm version](https://badge.fury.io/js/docsify-mermaid.svg)](https://www.npmjs.com/package/docsify-mermaid)
 
-mermaid-docsify is a docsify plugin which allows to render mermaid diagrams in docsify. Supports both mermaid v9 and v10+.
+# docsify-mermaid
 
-## How to use
+Render mermaid diagrams in docsify. Mermaid v9 and v10+.
 
-Add Mermaid and the plugin. There are two separate config objects — keep them apart:
+## Install
 
-- Docsify options (`name`, `loadSidebar`, `subMaxLevel`, …) go in `window.$docsify`.
-- Mermaid options (`theme`, `securityLevel`, …) go in `mermaid.initialize()`.
-
-Complete example with mermaid v10+ (ESM):
+Mermaid v10+ (ESM):
 
 ```html
-<div id="app"></div>
-
-<script>
-  window.$docsify = {
-    name: "my-docs",
-    loadSidebar: true,
-    subMaxLevel: 2,
-    mermaidConfig: {
-      querySelector: ".mermaid"
-    }
-  };
-</script>
-<script src="//unpkg.com/docsify/lib/docsify.min.js"></script>
-
 <script type="module">
   import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
-  // startOnLoad: false — the plugin renders the diagrams itself on each page
   mermaid.initialize({ startOnLoad: false });
   window.mermaid = mermaid;
 </script>
 <script src="//unpkg.com/docsify-mermaid@2.0.1/dist/docsify-mermaid.js"></script>
 ```
 
-For mermaid v9, replace the module block with the regular script, keeping the same `$docsify` block and script order:
+Mermaid v9: replace the module block with:
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/mermaid@9/dist/mermaid.min.js"></script>
 <script>
   mermaid.initialize({ startOnLoad: false });
 </script>
-<script src="//unpkg.com/docsify-mermaid@2.0.1/dist/docsify-mermaid.js"></script>
 ```
 
-You can optionally customize [mermaid.run](https://mermaid.js.org/config/usage.html#using-mermaid-run) (v10+) or [mermaid.init](https://mermaid.js.org/config/usage.html) (v9) configuration with `mermaidConfig` in `$docsify`, as in the example above.
-
-Now you can include mermaid diagrams in your docsify docs:
+## Usage
 
     ```mermaid
     graph LR
@@ -56,6 +35,34 @@ Now you can include mermaid diagrams in your docsify docs:
         B-->D(fa:fa-spinner);
     ```
 
-A demo is available on [Codepen](https://codepen.io/leward/project/editor/AyegJW).
+Demo: [Codepen](https://codepen.io/leward/project/editor/AyegJW) · ![Screenshot](screenshot.png)
 
-![Docsify with mermaid Screenshot](screenshot.png)
+## Configuration
+
+Docsify options go in `window.$docsify`; mermaid options go in `mermaid.initialize()`.
+
+```js
+window.$docsify = {
+  mermaidConfig: {
+    querySelector: ".mermaid",              // default
+    themes: { light: "default", dark: "dark" }, // defaults; false disables switching
+    detectDark: () => false                 // optional — see Light/dark
+  }
+};
+```
+
+## Light/dark
+
+- Default: follows the OS `prefers-color-scheme`; diagrams re-render on switch, no reload.
+- With a theme switcher, say how your site detects dark mode:
+
+```js
+detectDark: () => {
+  const stored = localStorage.getItem("DARK_LIGHT_THEME"); // e.g. docsify-darklight-theme
+  return stored ? stored === "dark"
+    : window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+```
+
+- Re-checks on OS changes, `<html>`/`<body>` attribute changes, and storage events. Otherwise dispatch `new CustomEvent("mermaid-theme-changed")` on `document` after toggling.
+- `initialize()` options are preserved when switching; a per-diagram theme still wins.

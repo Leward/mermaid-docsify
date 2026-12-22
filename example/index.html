@@ -8,7 +8,20 @@
   <meta name="description" content="Description">
   <meta name="viewport"
     content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+  <!-- docsify-darklight-theme: light/dark toggle (top right).
+       Diagrams follow it via `detectDark` below. -->
   <link rel="stylesheet" href="//unpkg.com/docsify/lib/themes/vue.css">
+  <link rel="stylesheet" href="//unpkg.com/docsify-darklight-theme@latest/dist/style.min.css">
+  <style>
+    /* docsify-darklight-theme pins its toggle top-left, over the H1 on
+       narrow screens; move it to the top-right, clear of the content. */
+    #docsify-darklight-theme {
+      left: auto;
+      right: 24px;
+      top: 16px;
+      z-index: 999;
+    }
+  </style>
 </head>
 
 <body>
@@ -19,15 +32,38 @@
       name: "docsify-mermaid",
       loadSidebar: true,
       mermaidConfig: {
-        querySelector: ".mermaid"
+        querySelector: ".mermaid",
+        // Follow the docsify-darklight-theme toggle; before a choice
+        // has been stored, fall back to the OS colour scheme.
+        detectDark: () => {
+          const stored = localStorage.getItem("DARK_LIGHT_THEME");
+          return stored ? stored === "dark"
+            : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        }
+        // No `themes` needed: diagrams automatically use mermaid's
+        // "default" theme in light mode and "dark" in dark mode, and
+        // are re-rendered when the mode switches. Set `themes: false`
+        // to opt out, or `themes: { light: "...", dark: "..." }` to
+        // customize per mode.
       }
     };
   </script>
+  <script>
+    // Notify the mermaid plugin when the darklight toggle is clicked
+    // (the toggle updates localStorage synchronously, so dispatch
+    // after the click handlers have run).
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("#docsify-darklight-theme")) {
+        setTimeout(() => document.dispatchEvent(new CustomEvent("mermaid-theme-changed")), 0);
+      }
+    });
+  </script>
   <script src="//unpkg.com/docsify/lib/docsify.min.js"></script>
+  <script src="//unpkg.com/docsify-darklight-theme@latest/dist/index.min.js"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
     mermaid.initialize({
-      startOnLoad: true,
+      startOnLoad: false,
       securityLevel: 'loose',
       logLevel: 1
     });

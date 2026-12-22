@@ -18,6 +18,8 @@ const ASSETS = {
   'docsify.min.js': 'https://unpkg.com/docsify/lib/docsify.min.js',
   'vue.css': 'https://unpkg.com/docsify/lib/themes/vue.css',
   'mermaid.esm.min.mjs': 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs',
+  'darklight.css': 'https://unpkg.com/docsify-darklight-theme@latest/dist/style.min.css',
+  'darklight.js': 'https://unpkg.com/docsify-darklight-theme@latest/dist/index.min.js',
 };
 
 async function ensureAssets() {
@@ -73,6 +75,8 @@ createServer(async (req, res) => {
     let html = readFileSync(join(exampleDir, 'index.html'), 'utf8');
     html = html
       .replaceAll('//unpkg.com/docsify/lib/themes/vue.css', '/vendor/vue.css')
+      .replaceAll('//unpkg.com/docsify-darklight-theme@latest/dist/style.min.css', '/vendor/darklight.css')
+      .replaceAll('//unpkg.com/docsify-darklight-theme@latest/dist/index.min.js', '/vendor/darklight.js')
       .replaceAll('//unpkg.com/docsify/lib/docsify.min.js', '/vendor/docsify.min.js')
       .replaceAll(ASSETS['mermaid.esm.min.mjs'], '/vendor/mermaid.esm.min.mjs');
     return send(200, html, 'text/html');
