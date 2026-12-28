@@ -14,10 +14,13 @@ const srcDir = resolve(here, '../../src');
 const vendorDir = join(here, 'vendor');
 const port = process.env.PORT || 3000;
 
+// Vendor filenames carry the major version on purpose: ensureAssets()
+// reuses any file that already exists, so an unversioned name would
+// keep serving the previously downloaded major after a pin bump.
 const ASSETS = {
-  'docsify.min.js': 'https://unpkg.com/docsify/lib/docsify.min.js',
-  'vue.css': 'https://unpkg.com/docsify/lib/themes/vue.css',
-  'mermaid.esm.min.mjs': 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs',
+  'docsify5.min.js': 'https://unpkg.com/docsify@5/dist/docsify.min.js',
+  'vue5.css': 'https://unpkg.com/docsify@5/dist/themes/addons/vue.min.css',
+  'mermaid12.esm.min.mjs': 'https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.esm.min.mjs',
   'darklight.css': 'https://unpkg.com/docsify-darklight-theme@latest/dist/style.min.css',
   'darklight.js': 'https://unpkg.com/docsify-darklight-theme@latest/dist/index.min.js',
 };
@@ -58,15 +61,18 @@ createServer(async (req, res) => {
   if (path === '/dist/docsify-mermaid.js') return send(200, bundle(), 'text/javascript');
   if (path.startsWith('/vendor/')) {
     const name = path.slice('/vendor/'.length);
-    // Vendor files are flat basenames; reject separators/traversal.
-    if (!name || name.includes('/') || name.includes('\\') || name.includes('..')) return send(404, 'not found', 'text/plain');
+    // Mermaid's ESM entry imports chunks from ./chunks/... subpaths
+    // (mermaid 12; v10 used sibling files), so nested names are allowed;
+    // traversal is still rejected.
+    if (!name || name.includes('\\') || name.split('/').includes('..')) return send(404, 'not found', 'text/plain');
     const file = join(vendorDir, name);
     if (!file.startsWith(vendorDir + sep)) return send(404, 'not found', 'text/plain');
     if (!existsSync(file)) {
-      // mermaid's ESM entry re-exports a sibling chunk (./mermaid-*.js);
-      // fetch-and-cache any such chunk on demand from the CDN.
-      const res2 = await fetch(`https://cdn.jsdelivr.net/npm/mermaid@10/dist/${encodeURIComponent(name)}`);
+      // Fetch-and-cache any missing chunk on demand from the CDN.
+      const cdnPath = name.split('/').map(encodeURIComponent).join('/');
+      const res2 = await fetch(`https://cdn.jsdelivr.net/npm/mermaid@12/dist/${cdnPath}`);
       if (!res2.ok) return send(404, 'not found', 'text/plain');
+      mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, Buffer.from(await res2.arrayBuffer()));
     }
     return send(200, readFileSync(file), typeOf(file));
@@ -74,11 +80,11 @@ createServer(async (req, res) => {
   if (path === '/' || path === '/index.html') {
     let html = readFileSync(join(exampleDir, 'index.html'), 'utf8');
     html = html
-      .replaceAll('//unpkg.com/docsify/lib/themes/vue.css', '/vendor/vue.css')
+      .replaceAll('//unpkg.com/docsify@5/dist/themes/addons/vue.min.css', '/vendor/vue5.css')
       .replaceAll('//unpkg.com/docsify-darklight-theme@latest/dist/style.min.css', '/vendor/darklight.css')
       .replaceAll('//unpkg.com/docsify-darklight-theme@latest/dist/index.min.js', '/vendor/darklight.js')
-      .replaceAll('//unpkg.com/docsify/lib/docsify.min.js', '/vendor/docsify.min.js')
-      .replaceAll(ASSETS['mermaid.esm.min.mjs'], '/vendor/mermaid.esm.min.mjs');
+      .replaceAll('//unpkg.com/docsify@5/dist/docsify.min.js', '/vendor/docsify5.min.js')
+      .replaceAll(ASSETS['mermaid12.esm.min.mjs'], '/vendor/mermaid12.esm.min.mjs');
     return send(200, html, 'text/html');
   }
   const file = join(exampleDir, path);
