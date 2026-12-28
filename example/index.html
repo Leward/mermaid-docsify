@@ -10,7 +10,9 @@
     content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
   <!-- docsify-darklight-theme: light/dark toggle (top right).
        Diagrams follow it via `detectDark` below. -->
-  <link rel="stylesheet" href="//unpkg.com/docsify/lib/themes/vue.css">
+  <!-- Docsify 5 (supported: 4 and 5 — see README Compatibility).
+       v5 themes live under dist/themes/; the Vue theme is an add-on. -->
+  <link rel="stylesheet" href="//unpkg.com/docsify@5/dist/themes/addons/vue.min.css">
   <link rel="stylesheet" href="//unpkg.com/docsify-darklight-theme@latest/dist/style.min.css">
   <style>
     /* docsify-darklight-theme pins its toggle top-left, over the H1 on
@@ -58,10 +60,10 @@
       }
     });
   </script>
-  <script src="//unpkg.com/docsify/lib/docsify.min.js"></script>
+  <script src="//unpkg.com/docsify@5/dist/docsify.min.js"></script>
   <script src="//unpkg.com/docsify-darklight-theme@latest/dist/index.min.js"></script>
   <script type="module">
-    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.esm.min.mjs";
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: 'loose',

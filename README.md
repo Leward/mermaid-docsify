@@ -2,22 +2,32 @@
 
 # docsify-mermaid
 
-Render mermaid diagrams in docsify. Mermaid v9 and v10+.
+Render mermaid diagrams in docsify.
+
+## Compatibility
+
+| Component | Supported versions |
+| --- | --- |
+| Docsify | 4.x and 5.x |
+| Mermaid | 9.x (classic script build), 10.x, 11.x, and 12.x (ESM build) |
+
+- Docsify 5 uses `@5/dist/` CDN URLs (v4: `/lib/`); pin the major you run.
+- Mermaid v13 is not yet supported.
 
 ## Install
 
-Mermaid v10+ (ESM):
+Mermaid 10 to 12 (ESM):
 
 ```html
 <script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.esm.min.mjs";
   mermaid.initialize({ startOnLoad: false });
   window.mermaid = mermaid;
 </script>
-<script src="//unpkg.com/docsify-mermaid@2.0.1/dist/docsify-mermaid.js"></script>
+<script src="//unpkg.com/docsify-mermaid@2.1.0/dist/docsify-mermaid.js"></script>
 ```
 
-Mermaid v9: replace the module block with:
+Mermaid v9 (non-ESM): replace the module block with:
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/mermaid@9/dist/mermaid.min.js"></script>
@@ -39,30 +49,28 @@ Demo: [Codepen](https://codepen.io/leward/project/editor/AyegJW) · ![Screenshot
 
 ## Configuration
 
-Docsify options go in `window.$docsify`; mermaid options go in `mermaid.initialize()`.
-
 ```js
 window.$docsify = {
   mermaidConfig: {
-    querySelector: ".mermaid",              // default
-    themes: { light: "default", dark: "dark" }, // defaults; false disables switching
-    detectDark: () => false                 // optional — see Light/dark
-  }
+    querySelector: ".mermaid", // default
+
+    // false disables automatic light/dark switching
+    themes: { light: "default", dark: "dark" },
+
+    // Optional: how your site detects dark mode, e.g. a theme
+    // switcher that stores its choice in localStorage:
+    // detectDark: () => {
+    //   const stored = localStorage.getItem("DARK_LIGHT_THEME");
+    //   return stored
+    //     ? stored === "dark"
+    //     : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    // },
+  },
 };
 ```
 
 ## Light/dark
 
 - Default: follows the OS `prefers-color-scheme`; diagrams re-render on switch, no reload.
-- With a theme switcher, say how your site detects dark mode:
-
-```js
-detectDark: () => {
-  const stored = localStorage.getItem("DARK_LIGHT_THEME"); // e.g. docsify-darklight-theme
-  return stored ? stored === "dark"
-    : window.matchMedia("(prefers-color-scheme: dark)").matches;
-}
-```
-
-- Re-checks on OS changes, `<html>`/`<body>` attribute changes, and storage events. Otherwise dispatch `new CustomEvent("mermaid-theme-changed")` on `document` after toggling.
-- `initialize()` options are preserved when switching; a per-diagram theme still wins.
+- With a theme switcher (e.g. docsify-darklight-theme), set `detectDark` — see the commented example in Configuration.
+- Re-checks on OS changes, `<html>`/`<body>` attribute changes, and storage events. Otherwise dispatch `new CustomEvent("mermaid-theme-changed")` on `document` after toggling. `initialize()` options are preserved when switching; a per-diagram theme still wins.
